@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Much Exchange</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0a0d14;
+    --panel: #12161f;
+    --panel-2: #161b26;
+    --border: #222838;
+    --border-soft: #1a1f2c;
+
+    --text: #f1f3f7;
+    --text-dim: #aab1c2;
+    --text-faint: #6b7286;
+
+    --btc: #f7931a;
+    --btc-soft: #ffb648;
+    --usdt: #26a17b;
+    --usdt-soft: #3fd6a3;
+
+    --up: #1bc47d;
+    --down: #f0465c;
+
+    --radius-s: 8px;
+    --radius-m: 14px;
+    --radius-l: 22px;
+
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{ margin:0; min-height: 100vh; }
+  img,svg{ display:block; max-width:100%; }
+  a{ color:inherit; text-decoration:none; }
+  button,input{ font-family: inherit; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,p{ margin:0; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before{
+    content: "";
+    position: fixed;
+    top: -200px; right: -160px;
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(247,147,26,.16), transparent 70%);
+    z-index: 0;
+  }
+  body::after{
+    content: "";
+    position: fixed;
+    bottom: -220px; left: -180px;
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(38,161,123,.13), transparent 70%);
+    z-index: 0;
+  }
+
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  :focus-visible{ outline: 2px solid var(--btc-soft); outline-offset: 3px; border-radius: 4px; }
+
+  .btn{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: 999px; font-weight: 600; font-size: 14.5px; border: 1px solid transparent; transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease); white-space: nowrap; }
+  .btn-primary{ background: linear-gradient(135deg, var(--btc), var(--btc-soft)); color: #16110a; box-shadow: 0 8px 24px -8px rgba(247,147,26,.55); }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(247,147,26,.7); }
+  .btn-ghost{ background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover{ border-color: var(--btc-soft); color: var(--btc-soft); }
+  .btn-sm{ padding: 9px 18px; font-size: 13.5px; }
+  .btn-block{ width: 100%; }
+  .btn:disabled{ opacity: .55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+  /* ============ HEADER (shared with the rest of the site) ============ */
+  .site-header{ position: sticky; top: 0; z-index: 50; background: rgba(10,13,20,.85); backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--border-soft); }
+  .nav{ display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; max-width: 1180px; margin: 0 auto; }
+  .brand{ display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+  .brand .mark{ width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--btc), var(--btc-soft)); display: flex; align-items: center; justify-content: center; color: #16110a; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+  .nav-links{ display: flex; align-items: center; gap: 34px; }
+  .nav-links a{ font-size: 14.5px; color: var(--text-dim); font-weight: 500; transition: color .2s; }
+  .nav-links a:hover{ color: var(--text); }
+  .nav-links a.is-current{ color: var(--btc-soft); }
+  .nav-auth{ display: flex; align-items: center; gap: 12px; }
+  .nav-toggle{ display: none; background: none; border: 1px solid var(--border); border-radius: var(--radius-s); width: 40px; height: 40px; align-items: center; justify-content: center; color: var(--text); }
+  .nav-toggle svg{ width: 20px; height: 20px; }
+
+  /* ============ AUTH LAYOUT ============ */
+  .auth-section{ padding: 70px 0 90px; }
+  .auth-wrap{ max-width: 440px; margin: 0 auto; }
+
+  .auth-card{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 34px 32px; }
+  .auth-brand{ display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 22px; }
+  .auth-brand .mark{ width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--btc), var(--btc-soft)); display: flex; align-items: center; justify-content: center; color: #16110a; font-weight: 700; font-size: 14px; }
+  .auth-brand span{ font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+
+  .auth-card h1{ font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -.01em; text-align: center; margin-bottom: 8px; }
+  .auth-card .sub{ font-size: 14px; color: var(--text-dim); text-align: center; margin-bottom: 28px; }
+
+  .field{ margin-bottom: 18px; }
+  .field label{ display: block; font-size: 13px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+
+  .input-wrap{ position: relative; display: flex; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius-s); transition: border-color .2s; }
+  .input-wrap:focus-within{ border-color: var(--btc-soft); }
+  .input-wrap input{ flex: 1; background: none; border: none; color: var(--text); font-size: 14.5px; padding: 13px 14px; width: 100%; }
+  .input-wrap input::placeholder{ color: var(--text-faint); }
+  .eye-btn{ background: none; border: none; color: var(--text-faint); padding: 0 13px; display: flex; align-items: center; }
+  .eye-btn svg{ width: 18px; height: 18px; }
+  .eye-btn:hover{ color: var(--text-dim); }
+
+  .field-error{ font-size: 12.5px; color: var(--down); margin-top: 7px; display: none; }
+  .field.has-error .field-error{ display: block; }
+  .field.has-error .input-wrap{ border-color: var(--down); }
+
+  .auth-row{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .check-row{ display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 13px; color: var(--text-dim); }
+  .check-row input{ position: absolute; opacity: 0; width: 18px; height: 18px; cursor: pointer; }
+  .check-box{ width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--border); background: var(--panel-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .2s, border-color .2s; }
+  .check-box svg{ width: 11px; height: 11px; color: #16110a; opacity: 0; transition: opacity .15s; }
+  .check-row input:checked ~ .check-box{ background: linear-gradient(135deg, var(--btc), var(--btc-soft)); border-color: var(--btc); }
+  .check-row input:checked ~ .check-box svg{ opacity: 1; }
+  .forgot-link{ font-size: 13px; color: var(--btc-soft); font-weight: 600; }
+  .forgot-link:hover{ text-decoration: underline; }
+
+  .success-banner{ display: none; align-items: center; gap: 10px; background: rgba(27,196,125,.1); border: 1px solid rgba(27,196,125,.3); color: var(--up); border-radius: var(--radius-s); padding: 12px 14px; font-size: 13.5px; font-weight: 600; margin-bottom: 18px; }
+  .success-banner.is-visible{ display: flex; }
+  .success-banner svg{ width: 17px; height: 17px; flex-shrink: 0; }
+
+  .divider{ display: flex; align-items: center; gap: 12px; margin: 26px 0 20px; color: var(--text-faint); font-size: 12px; }
+  .divider::before, .divider::after{ content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+
+  .secure-note{ display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 24px; font-size: 12px; color: var(--text-faint); }
+  .secure-note svg{ width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* mini live ticker */
+  .mini-ticker{ display: flex; justify-content: center; gap: 26px; margin-top: 30px; flex-wrap: wrap; }
+  .mini-ticker .item{ display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim); }
+  .mini-ticker .coin{ width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 10.5px; flex-shrink: 0; }
+  .mini-ticker .coin.btc{ background: rgba(247,147,26,.16); color: var(--btc-soft); }
+  .mini-ticker .coin.usdt{ background: rgba(38,161,123,.16); color: var(--usdt-soft); }
+  .mini-ticker .change{ font-size: 11px; font-weight: 600; }
+  .mini-ticker .change.up{ color: var(--up); }
+  .mini-ticker .change.down{ color: var(--down); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){
+    .wrap{ padding: 0 22px; }
+    .nav{ padding: 16px 22px; }
+    .nav-links{ display: none; }
+    .nav-toggle{ display: flex; }
+  }
+  @media (max-width: 480px){
+    .auth-card{ padding: 28px 22px; }
+    .auth-section{ padding: 50px 0 70px; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <nav class="nav">
+    <a href="much-exchange-landing.html" class="brand">
+      <span class="mark">₿</span>
+      Much Exchange
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="much-exchange-landing.html">Home</a></li>
+      <li><a href="much-exchange-landing.html#how-it-works">How it works</a></li>
+      <li><a href="much-exchange-landing.html#features">About us</a></li>
+      <li><a href="much-exchange-landing.html#faq">FAQs</a></li>
+    </ul>
+
+    <div class="nav-auth">
+      <a href="#" class="btn btn-ghost btn-sm" aria-current="page" style="border-color: var(--btc-soft); color: var(--btc-soft);">Login</a>
+      <a href="much-exchange-signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="auth-section">
+    <div class="wrap auth-wrap">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="mark">₿</span>
+          <span>Much Exchange</span>
+        </div>
+
+        <h1>Welcome back</h1>
+        <p class="sub">Log in to buy, sell, and manage your crypto.</p>
+
+        <div class="success-banner" id="successBanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="successText">Welcome back — redirecting you to your dashboard…</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field" id="emailField">
+            <label for="emailInput">Email or phone</label>
+            <div class="input-wrap">
+              <input type="text" id="emailInput" placeholder="Enter your email or phone number">
+            </div>
+            <p class="field-error">Enter your email or phone number to continue.</p>
+          </div>
+
+          <div class="field" id="passwordField">
+            <label for="passwordInput">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="passwordInput" placeholder="Enter your password">
+              <button type="button" class="eye-btn" id="toggleEye" aria-label="Show password">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p class="field-error">Enter your password to continue.</p>
+          </div>
+
+          <div class="auth-row">
+            <label class="check-row">
+              <input type="checkbox" id="rememberCheck">
+              <span class="check-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Remember me
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Log In</button>
+        </form>
+
+        <div class="divider">New to Much Exchange?</div>
+        <a href="much-exchange-signup.html" class="btn btn-ghost btn-block">Create an account</a>
+
+        <div class="secure-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round"/></svg>
+          Protected by industry-standard encryption
+        </div>
+      </div>
+
+      <div class="mini-ticker">
+        <div class="item">
+          <span class="coin btc">₿</span>
+          <span id="btcRate">₦185,000,000</span>
+          <span class="change up" id="btcChange">+1.35%</span>
+        </div>
+        <div class="item">
+          <span class="coin usdt">₮</span>
+          <span id="usdtRate">₦1,650</span>
+          <span class="change up" id="usdtChange">+0.45%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="exchangedata.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- mobile nav (kept simple, matches the landing page pattern) ---------- */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.querySelector('.nav-links');
+  navToggle.addEventListener('click', function(){
+    var open = navLinks.classList.toggle('is-open-mobile');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open){
+      navLinks.style.display = 'flex';
+      navLinks.style.position = 'absolute';
+      navLinks.style.top = '64px';
+      navLinks.style.left = '0';
+      navLinks.style.right = '0';
+      navLinks.style.flexDirection = 'column';
+      navLinks.style.background = 'rgba(10,13,20,.98)';
+      navLinks.style.padding = '20px 28px';
+      navLinks.style.borderBottom = '1px solid var(--border)';
+      navLinks.style.gap = '18px';
+    } else {
+      navLinks.style.display = '';
+    }
+  });
+
+  /* ---------- password visibility toggle ---------- */
+  var passwordInput = document.getElementById('passwordInput');
+  var toggleEye = document.getElementById('toggleEye');
+  var eyeIcon = document.getElementById('eyeIcon');
+  var eyeOpen = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/>';
+  var eyeClosed = '<path d="M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.4 5.3A11 11 0 0123 12s-1.6 2.8-4.4 4.8M6.1 6.9C3.7 8.6 2 12 2 12s1.8 3.2 4.8 5.1A11 11 0 0012 19c1 0 2-.1 2.9-.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  toggleEye.addEventListener('click', function(){
+    var show = passwordInput.type === 'password';
+    passwordInput.type = show ? 'text' : 'password';
+    eyeIcon.innerHTML = show ? eyeClosed : eyeOpen;
+    toggleEye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  /* ---------- form validation + submit ---------- */
+  var emailField = document.getElementById('emailField');
+  var emailInput = document.getElementById('emailInput');
+  var passwordField = document.getElementById('passwordField');
+  var submitBtn = document.getElementById('submitBtn');
+  var successBanner = document.getElementById('successBanner');
+
+  emailInput.addEventListener('input', function(){ emailField.classList.remove('has-error'); });
+  passwordInput.addEventListener('input', function(){ passwordField.classList.remove('has-error'); });
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var ok = true;
+    if (!emailInput.value.trim()){ emailField.classList.add('has-error'); ok = false; }
+    if (!passwordInput.value.trim()){ passwordField.classList.add('has-error'); ok = false; }
+    if (!ok) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Logging in…';
+
+    setTimeout(function(){
+      var user = ExchangeData.login(emailInput.value.trim());
+      document.getElementById('successText').textContent = 'Welcome back, ' + user.name.split(' ')[0] + ' — redirecting you to your dashboard…';
+      successBanner.classList.add('is-visible');
+      setTimeout(function(){ window.location.href = 'much-exchange-dashboard.html'; }, 900);
+    }, 800);
+  });
+
+  /* ---------- mini live ticker (same drift pattern as the rest of the app) ---------- */
+  var rates = {
+    btc: { rate: 185000000, change: 1.35 },
+    usdt: { rate: 1650, change: 0.45 }
+  };
+
+  function render(){
+    document.getElementById('btcRate').textContent = '₦' + Math.round(rates.btc.rate).toLocaleString('en-NG');
+    document.getElementById('usdtRate').textContent = '₦' + Math.round(rates.usdt.rate).toLocaleString('en-NG');
+
+    ['btc','usdt'].forEach(function(key){
+      var el = document.getElementById(key + 'Change');
+      var up = rates[key].change >= 0;
+      el.textContent = (up ? '+' : '') + rates[key].change.toFixed(2) + '%';
+      el.classList.toggle('up', up);
+      el.classList.toggle('down', !up);
+    });
+  }
+  render();
+
+  setInterval(function(){
+    var btcPct = (Math.random() - 0.48) * 0.6;
+    var usdtPct = (Math.random() - 0.48) * 0.15;
+    rates.btc.rate *= (1 + btcPct/100);
+    rates.usdt.rate *= (1 + usdtPct/100);
+    rates.btc.change = Math.max(-4, Math.min(4, rates.btc.change + btcPct * 0.6));
+    rates.usdt.change = Math.max(-4, Math.min(4, rates.usdt.change + usdtPct * 0.6));
+    render();
+  }, 4000);
+
+})();
+</script>
+
+</body>
+</html>
