@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile &amp; Bank Details — Much Exchange</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0a0d14;
+    --panel: #12161f;
+    --panel-2: #161b26;
+    --border: #222838;
+    --border-soft: #1a1f2c;
+
+    --text: #f1f3f7;
+    --text-dim: #aab1c2;
+    --text-faint: #6b7286;
+
+    --btc: #f7931a;
+    --btc-soft: #ffb648;
+    --usdt: #26a17b;
+    --usdt-soft: #3fd6a3;
+    --ngn-soft: #7fa8ff;
+    --amber: #e9a23b;
+
+    --up: #1bc47d;
+    --down: #f0465c;
+
+    --radius-s: 8px;
+    --radius-m: 14px;
+    --radius-l: 22px;
+
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+
+    --ease: cubic-bezier(.22,1,.36,1);
+    --sidebar-w: 252px;
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  body{ margin:0; }
+  img,svg{ display:block; }
+  a{ color:inherit; text-decoration:none; }
+  button,select,input{ font-family: inherit; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,h2,p{ margin:0; }
+
+  body{ background: var(--bg); color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  :focus-visible{ outline: 2px solid var(--btc-soft); outline-offset: 2px; border-radius: 4px; }
+
+  .app-shell{ display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{ background: var(--panel); border-right: 1px solid var(--border-soft); padding: 24px 16px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .sidebar-brand{ display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 16.5px; padding: 4px 10px 28px; }
+  .sidebar-brand .mark{ width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--btc), var(--btc-soft)); display: flex; align-items: center; justify-content: center; color: #16110a; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .nav-section{ flex: 1; overflow-y: auto; }
+  .sidebar-nav li + li{ margin-top: 2px; }
+  .sidebar-link{ display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-s); font-size: 14px; font-weight: 500; color: var(--text-dim); border-left: 3px solid transparent; transition: background .2s, color .2s; }
+  .sidebar-link svg{ width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-link:hover{ background: var(--panel-2); color: var(--text); }
+  .sidebar-link.is-active{ background: rgba(247,147,26,.1); color: var(--btc-soft); border-left-color: var(--btc); font-weight: 600; }
+  .sidebar-foot{ border-top: 1px solid var(--border-soft); padding-top: 14px; margin-top: 10px; }
+  .sidebar-overlay{ display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; }
+
+  /* ============ TOPBAR ============ */
+  .topbar{ display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; background: rgba(10,13,20,.85); backdrop-filter: blur(10px); z-index: 20; }
+  .menu-toggle{ display: none; background: none; border: 1px solid var(--border); border-radius: var(--radius-s); width: 38px; height: 38px; align-items: center; justify-content: center; color: var(--text); }
+  .menu-toggle svg{ width: 18px; height: 18px; }
+  .topbar-title{ font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--text-dim); }
+  .topbar-right{ display: flex; align-items: center; gap: 18px; }
+  .bell-btn{ position: relative; background: none; border: 1px solid var(--border); border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: var(--text-dim); }
+  .bell-btn svg{ width: 17px; height: 17px; }
+  .bell-btn .dot{ position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--down); border: 1.5px solid var(--bg); }
+  .profile-chip{ display: flex; align-items: center; gap: 10px; }
+  .avatar{ width: 34px; height: 34px; border-radius: 50%; background: rgba(247,147,26,.16); color: var(--btc-soft); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; }
+  .profile-chip .name{ font-size: 13.5px; font-weight: 600; }
+  .profile-chip svg{ width: 14px; height: 14px; color: var(--text-faint); }
+
+  /* ============ CONTENT ============ */
+  .content{ padding: 36px 32px 60px; max-width: 980px; }
+  .page-head{ margin-bottom: 30px; }
+  .page-head h1{ font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 6px; }
+  .page-head p{ font-size: 14.5px; color: var(--text-dim); }
+
+  .profile-layout{ display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+
+  .profile-card{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 28px; margin-bottom: 20px; }
+  .card-head{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .card-head h2{ font-family: var(--font-display); font-size: 16.5px; font-weight: 700; }
+
+  .avatar-row{ display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .avatar-lg{ width: 58px; height: 58px; border-radius: 50%; background: rgba(247,147,26,.16); color: var(--btc-soft); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 21px; font-weight: 700; flex-shrink: 0; }
+  .avatar-row .who strong{ display: block; font-size: 16px; font-family: var(--font-display); }
+  .avatar-row .who span{ font-size: 13px; color: var(--text-faint); }
+
+  .field-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .field{ margin-bottom: 4px; }
+  .field label{ display: block; font-size: 12.5px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  .field .static-value{ font-size: 14.5px; color: var(--text); padding: 12px 0; border-bottom: 1px solid var(--border-soft); }
+  .field input, .field select{ width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius-s); color: var(--text); font-size: 14px; padding: 12px 14px; transition: border-color .2s; display: none; }
+  .field select{ appearance: none; }
+  .field input:focus, .field select:focus{ outline: none; border-color: var(--btc-soft); }
+
+  .is-editing .static-value{ display: none; }
+  .is-editing .field input, .is-editing .field select{ display: block; }
+
+  .verify-row{ display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+  .verify-badge{ display: inline-flex; align-items: center; gap: 6px; background: rgba(27,196,125,.12); color: var(--up); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
+  .verify-badge svg{ width: 12px; height: 12px; }
+  .verify-badge.is-pending{ background: rgba(233,162,59,.14); color: var(--amber); }
+
+  .resolve-name{ display: none; align-items: center; gap: 7px; font-size: 12.5px; color: var(--up); margin-top: 8px; }
+  .resolve-name.is-visible{ display: flex; }
+  .resolve-spinner{ width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--btc-soft); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .card-actions{ display: flex; gap: 12px; margin-top: 26px; }
+  .btn{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 14px; border: 1px solid transparent; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s, color .2s; }
+  .btn-primary{ background: linear-gradient(135deg, var(--btc), var(--btc-soft)); color: #16110a; box-shadow: 0 8px 20px -8px rgba(247,147,26,.5); }
+  .btn-primary:hover{ transform: translateY(-1px); }
+  .btn-ghost{ background: none; color: var(--text-dim); border-color: var(--border); }
+  .btn-ghost:hover{ border-color: var(--btc-soft); color: var(--btc-soft); }
+
+  .success-banner{ display: none; align-items: center; gap: 10px; background: rgba(27,196,125,.1); border: 1px solid rgba(27,196,125,.3); color: var(--up); border-radius: var(--radius-s); padding: 12px 14px; font-size: 13.5px; font-weight: 600; margin-bottom: 20px; }
+  .success-banner.is-visible{ display: flex; }
+  .success-banner svg{ width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* ============ SIDE INFO PANEL ============ */
+  .info-panel{ background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 24px; }
+  .info-panel h2{ font-family: var(--font-display); font-size: 15.5px; margin-bottom: 16px; }
+  .info-row{ display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border-soft); font-size: 13.5px; }
+  .info-row:last-child{ border-bottom: none; }
+  .info-row span{ color: var(--text-faint); }
+  .info-row strong{ font-family: var(--font-mono); font-weight: 600; }
+  .info-tip{ margin-top: 16px; font-size: 12.5px; color: var(--text-faint); line-height: 1.6; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){ .profile-layout{ grid-template-columns: 1fr; } }
+  @media (max-width: 860px){
+    .app-shell{ grid-template-columns: 1fr; }
+    .sidebar{ position: fixed; left: 0; top: 0; width: var(--sidebar-w); transform: translateX(-100%); transition: transform .3s var(--ease); z-index: 50; }
+    .sidebar.is-open{ transform: translateX(0); }
+    .sidebar-overlay.is-open{ display: block; }
+    .menu-toggle{ display: flex; }
+    .content{ padding: 28px 18px 50px; }
+    .topbar{ padding: 16px 18px; }
+  }
+  @media (max-width: 560px){ .field-grid{ grid-template-columns: 1fr; } .profile-card{ padding: 20px; } .topbar-title{ display: none; } }
+  @media (prefers-reduced-motion: reduce){ *{ transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="much-exchange-dashboard.html" class="sidebar-brand"><span class="mark">₿</span>Much Exchange</a>
+    <div class="nav-section">
+      <ul class="sidebar-nav">
+        <li><a href="much-exchange-dashboard.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a></li>
+        <li><a href="much-exchange-buy-crypto.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8.5 11l3.5-3 3.5 3" stroke-linecap="round" stroke-linejoin="round"/></svg>Buy Crypto</a></li>
+        <li><a href="much-exchange-sell-crypto.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 13l3.5 3 3.5-3" stroke-linecap="round" stroke-linejoin="round"/></svg>Sell Crypto</a></li>
+        <li><a href="much-exchange-deposit.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 11l5 5 5-5M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>Deposit</a></li>
+        <li><a href="much-exchange-withdraw.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9M7 13l5-5 5 5M5 3h14" stroke-linecap="round" stroke-linejoin="round"/></svg>Withdraw</a></li>
+        <li><a href="much-exchange-transactions.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>Transactions</a></li>
+        <li><a href="#" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2" stroke-linecap="round"/></svg>Wallets</a></li>
+        <li><a href="much-exchange-profile.html" class="sidebar-link is-active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke-linecap="round"/></svg>Profile</a></li>
+        <li><a href="much-exchange-support.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13a9 9 0 0118 0v4a2 2 0 01-2 2h-1v-7h3M3 17v-4h3v7H5a2 2 0 01-2-2z" stroke-linejoin="round"/></svg>Support</a></li>
+        <li><a href="much-exchange-settings.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.96 7.96 0 000-2l2-1.6-2-3.4-2.4.6a8 8 0 00-1.7-1l-.3-2.4h-4l-.3 2.4a8 8 0 00-1.7 1l-2.4-.6-2 3.4L4.6 11a7.96 7.96 0 000 2l-2 1.6 2 3.4 2.4-.6c.5.4 1.1.8 1.7 1l.3 2.4h4l.3-2.4c.6-.2 1.2-.6 1.7-1l2.4.6 2-3.4z" stroke-linejoin="round"/></svg>Settings</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-foot">
+      <a href="much-exchange-login.html" class="sidebar-link" id="logoutLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/></svg>Logout</a>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+        </button>
+        <span class="topbar-title">Profile</span>
+      </div>
+      <div class="topbar-right">
+        <button class="bell-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke-linecap="round"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="profile-chip">
+          <span class="avatar" id="topbarAvatar">JD</span>
+          <span class="name" id="topbarName">John Doe</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <h1>Profile &amp; Bank Details</h1>
+        <p>Manage your personal information and payout details.</p>
+      </div>
+
+      <div class="success-banner" id="successBanner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Your details have been updated.
+      </div>
+
+      <div class="profile-layout">
+        <div>
+          <!-- ============ PERSONAL INFORMATION ============ -->
+          <div class="profile-card" id="personalCard">
+            <div class="card-head"><h2>Personal Information</h2></div>
+
+            <div class="avatar-row">
+              <span class="avatar-lg" id="avatarLg">JD</span>
+              <div class="who">
+                <strong id="whoName">John Doe</strong>
+                <span id="memberSinceText">Member since May 10, 2024</span>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label>Full name</label>
+                <div class="static-value" id="fullNameStatic">John Doe</div>
+                <input type="text" value="John Doe" id="fullNameInput">
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <div class="static-value" id="phoneStatic">0801 234 5678</div>
+                <input type="text" value="0801 234 5678" id="phoneInput">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Email</label>
+                <div class="static-value" id="emailStatic">john.doe@email.com</div>
+                <input type="email" value="john.doe@email.com" id="emailInput">
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ BANK DETAILS ============ -->
+          <div class="profile-card" id="bankCard">
+            <div class="card-head"><h2>Bank Details</h2></div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label>Bank name</label>
+                <div class="static-value" id="bankNameStatic">GTBank</div>
+                <select id="bankNameSelect">
+                  <option>Access Bank</option>
+                  <option selected>GTBank</option>
+                  <option>Zenith Bank</option>
+                  <option>UBA</option>
+                  <option>First Bank</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Account number</label>
+                <div class="static-value" id="accountNumberStatic">0123456789</div>
+                <input type="text" id="accountNumberInput" value="0123456789" inputmode="numeric" maxlength="10">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Account name</label>
+                <div class="static-value" id="accountNameStatic">John Doe</div>
+                <input type="text" id="accountNameInput" value="John Doe" disabled>
+              </div>
+            </div>
+
+            <div class="resolve-name" id="resolveName">
+              <span class="resolve-spinner"></span>
+              <span id="resolveText">Re-verifying account…</span>
+            </div>
+
+            <div class="verify-row">
+              <span>Bank verified</span>
+              <span class="verify-badge" id="verifyBadge" style="margin-left:auto;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Verified
+              </span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn btn-primary" id="editBtn">Edit Details</button>
+            <button type="button" class="btn btn-primary" id="saveBtn" style="display:none;">Save Changes</button>
+            <button type="button" class="btn btn-ghost" id="cancelBtn" style="display:none;">Cancel</button>
+          </div>
+        </div>
+
+        <aside class="info-panel">
+          <h2>Account status</h2>
+          <div class="info-row"><span>KYC level</span><strong id="kycLevelText">Tier 2</strong></div>
+          <div class="info-row"><span>Member since</span><strong id="memberSinceSide">May 10, 2024</strong></div>
+          <div class="info-row"><span>Daily limit</span><strong>₦10,000,000</strong></div>
+          <p class="info-tip">Changing your bank account requires re-verification before it can be used for withdrawals.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="exchangedata.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- session: who's logged in, on every page ---------- */
+  var me = ExchangeData.currentUserOrDemo();
+  function syncTopbar(){
+    if (!me) return;
+    var initials = me.name.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase();
+    var avatarEl = document.getElementById('topbarAvatar');
+    var nameEl = document.getElementById('topbarName');
+    if (avatarEl) avatarEl.textContent = initials;
+    if (nameEl) nameEl.textContent = me.name;
+  }
+  syncTopbar();
+  var logoutLink = document.getElementById('logoutLink');
+  if (logoutLink) logoutLink.addEventListener('click', function(){ ExchangeData.logout(); });
+
+  /* ---------- mobile sidebar ---------- */
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('sidebarOverlay');
+  var menuToggle = document.getElementById('menuToggle');
+  menuToggle.addEventListener('click', function(){ sidebar.classList.add('is-open'); overlay.classList.add('is-open'); });
+  overlay.addEventListener('click', function(){ sidebar.classList.remove('is-open'); overlay.classList.remove('is-open'); });
+
+  /* ---------- edit mode toggle ---------- */
+  var personalCard = document.getElementById('personalCard');
+  var bankCard = document.getElementById('bankCard');
+  var editBtn = document.getElementById('editBtn');
+  var saveBtn = document.getElementById('saveBtn');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var successBanner = document.getElementById('successBanner');
+
+  var fullNameInput = document.getElementById('fullNameInput');
+  var phoneInput = document.getElementById('phoneInput');
+  var emailInput = document.getElementById('emailInput');
+  var bankNameSelect = document.getElementById('bankNameSelect');
+  var accountNumberInput = document.getElementById('accountNumberInput');
+  var accountNameInput = document.getElementById('accountNameInput');
+  var resolveName = document.getElementById('resolveName');
+  var resolveText = document.getElementById('resolveText');
+  var verifyBadge = document.getElementById('verifyBadge');
+
+  /* ---------- populate everything from the real session user ---------- */
+  function fillFromUser(){
+    if (!me) return;
+    var initials = me.name.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase();
+    document.getElementById('avatarLg').textContent = initials;
+    document.getElementById('whoName').textContent = me.name;
+    document.getElementById('memberSinceText').textContent = 'Member since ' + me.joined;
+    document.getElementById('memberSinceSide').textContent = me.joined;
+    document.getElementById('kycLevelText').textContent = me.kyc === 'verified' ? 'Tier 2' : 'Tier 1';
+
+    document.getElementById('fullNameStatic').textContent = me.name;
+    fullNameInput.value = me.name;
+    document.getElementById('phoneStatic').textContent = me.phone;
+    phoneInput.value = me.phone;
+    document.getElementById('emailStatic').textContent = me.email;
+    emailInput.value = me.email;
+
+    document.getElementById('bankNameStatic').textContent = me.bank;
+    bankNameSelect.value = me.bank;
+    document.getElementById('accountNumberStatic').textContent = '0123456789';
+    accountNumberInput.value = '0123456789';
+    document.getElementById('accountNameStatic').textContent = me.name;
+    accountNameInput.value = me.name;
+  }
+  fillFromUser();
+
+  var snapshot = {};
+  function takeSnapshot(){
+    snapshot = {
+      fullName: fullNameInput.value, phone: phoneInput.value, email: emailInput.value,
+      bank: bankNameSelect.value, accountNumber: accountNumberInput.value, accountName: accountNameInput.value
+    };
+  }
+
+  function setEditing(on){
+    personalCard.classList.toggle('is-editing', on);
+    bankCard.classList.toggle('is-editing', on);
+    editBtn.style.display = on ? 'none' : 'inline-flex';
+    saveBtn.style.display = on ? 'inline-flex' : 'none';
+    cancelBtn.style.display = on ? 'inline-flex' : 'none';
+    if (!on){
+      resolveName.classList.remove('is-visible');
+    }
+  }
+
+  editBtn.addEventListener('click', function(){
+    takeSnapshot();
+    setEditing(true);
+  });
+
+  cancelBtn.addEventListener('click', function(){
+    fullNameInput.value = snapshot.fullName;
+    phoneInput.value = snapshot.phone;
+    emailInput.value = snapshot.email;
+    bankNameSelect.value = snapshot.bank;
+    accountNumberInput.value = snapshot.accountNumber;
+    accountNameInput.value = snapshot.accountName;
+    verifyBadge.classList.remove('is-pending');
+    verifyBadge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified';
+    setEditing(false);
+  });
+
+  /* ---------- bank re-verification when account number / bank changes ---------- */
+  function triggerReverify(){
+    var num = accountNumberInput.value.trim();
+    if (num.length === 10 && bankNameSelect.value){
+      verifyBadge.classList.add('is-pending');
+      verifyBadge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>Pending';
+      resolveName.classList.add('is-visible');
+      resolveText.textContent = 'Re-verifying account…';
+      accountNameInput.disabled = true;
+      setTimeout(function(){
+        accountNameInput.value = 'JOHN DOE';
+        resolveText.textContent = 'Account name confirmed: JOHN DOE';
+        verifyBadge.classList.remove('is-pending');
+        verifyBadge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified';
+      }, 1200);
+    }
+  }
+  bankNameSelect.addEventListener('change', triggerReverify);
+  accountNumberInput.addEventListener('input', function(){
+    accountNumberInput.value = accountNumberInput.value.replace(/\D/g, '').slice(0, 10);
+    triggerReverify();
+  });
+
+  saveBtn.addEventListener('click', function(){
+    if (me){
+      me.name = fullNameInput.value.trim() || me.name;
+      me.phone = phoneInput.value.trim() || me.phone;
+      me.email = emailInput.value.trim() || me.email;
+      me.bank = bankNameSelect.value;
+      ExchangeData.saveUser(me);
+      fillFromUser();
+      syncTopbar();
+    }
+    setEditing(false);
+    successBanner.classList.add('is-visible');
+    setTimeout(function(){ successBanner.classList.remove('is-visible'); }, 4500);
+  });
+
+})();
+</script>
+
+</body>
+</html>
