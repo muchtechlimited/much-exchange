@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create your account — Much Exchange</title>
+<meta name="description" content="Join Much Exchange in three quick steps and start trading BTC and USDT for naira.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0a0d14;
+    --panel: #12161f;
+    --panel-2: #161b26;
+    --field-bg: #0d1119;
+    --border: #222838;
+    --border-soft: #1a1f2c;
+
+    --text: #f1f3f7;
+    --text-dim: #aab1c2;
+    --text-faint: #6b7286;
+
+    --btc: #f7931a;
+    --btc-soft: #ffb648;
+    --usdt: #26a17b;
+    --usdt-soft: #3fd6a3;
+
+    --up: #1bc47d;
+    --down: #f0465c;
+
+    --radius-s: 9px;
+    --radius-m: 14px;
+    --radius-l: 22px;
+
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  body{ margin:0; }
+  img,svg{ display:block; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  h1,h2,p{ margin:0; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible{
+    outline: 2px solid var(--btc-soft);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .bg-grid{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--border-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: .3;
+    mask-image: radial-gradient(circle at 50% 30%, rgba(0,0,0,.7), transparent 75%);
+  }
+  .glow-a{
+    position: fixed; top: -200px; right: -160px;
+    width: 520px; height: 520px; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle, rgba(247,147,26,.16), transparent 70%);
+  }
+  .glow-b{
+    position: fixed; bottom: -220px; left: -180px;
+    width: 520px; height: 520px; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle, rgba(38,161,123,.13), transparent 70%);
+  }
+
+  /* ============ HEADER ============ */
+  .top-bar{
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .brand{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .brand .mark{
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--btc), var(--btc-soft));
+    display: flex; align-items: center; justify-content: center;
+    color: #16110a; font-weight: 700; font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand .mark svg{ width: 60%; height: 60%; }
+  .top-bar .aux{
+    font-size: 14px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .top-bar .aux a{
+    font-weight: 600;
+    color: var(--btc-soft);
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: border-color .2s, color .2s;
+  }
+  .top-bar .aux a:hover{ border-color: var(--btc-soft); }
+
+  /* ============ LAYOUT ============ */
+  main{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 24px 70px;
+  }
+
+  .auth-card{
+    width: 100%;
+    max-width: 540px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 38px 40px 34px;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+  }
+
+  .card-head{
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .card-head .badge-icon{
+    width: 46px; height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--btc), var(--btc-soft));
+    display: flex; align-items: center; justify-content: center;
+    color: #16110a; font-weight: 700; font-size: 22px;
+    margin: 0 auto 16px;
+  }
+  .card-head .badge-icon svg{ width: 56%; height: 56%; }
+  .card-head h1{
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin-bottom: 6px;
+  }
+  .card-head p{
+    font-size: 14.5px;
+    color: var(--text-dim);
+  }
+
+  /* ============ STEPPER ============ */
+  .stepper{
+    display: flex;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .stepper .step-item{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .stepper .circle{
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--field-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-faint);
+    transition: border-color .3s, color .3s, background .3s;
+  }
+  .stepper .circle svg{ width: 15px; height: 15px; display: none; color: #16110a; }
+  .stepper .label{
+    font-size: 11.5px;
+    color: var(--text-faint);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color .3s;
+  }
+  .stepper .line{
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 8px;
+    border-radius: 2px;
+    position: relative;
+    top: -14px;
+    overflow: hidden;
+  }
+  .stepper .line::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--btc), var(--btc-soft));
+    transition: width .4s var(--ease);
+  }
+  .stepper .step-item.is-active .circle{
+    border-color: var(--btc-soft);
+    color: var(--btc-soft);
+    box-shadow: 0 0 0 4px rgba(247,147,26,.12);
+  }
+  .stepper .step-item.is-active .label{ color: var(--text); }
+  .stepper .step-item.is-done .circle{
+    background: linear-gradient(135deg, var(--btc), var(--btc-soft));
+    border-color: transparent;
+  }
+  .stepper .step-item.is-done .circle span{ display: none; }
+  .stepper .step-item.is-done .circle svg{ display: block; }
+  .stepper .step-item.is-done .label{ color: var(--text-dim); }
+  .stepper .line.is-filled::after{ width: 100%; }
+
+  /* ============ FORM ============ */
+  .panel{ display: none; }
+  .panel.is-active{ display: block; animation: panel-in .4s var(--ease); }
+  @keyframes panel-in{
+    from{ opacity: 0; transform: translateY(8px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .field{ margin-bottom: 18px; }
+  .field label{
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 7px;
+  }
+  .field label .opt{
+    color: var(--text-faint);
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .input-wrap{ position: relative; }
+  .field input,.field select{
+    width: 100%;
+    background: var(--field-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    padding: 13px 14px;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+  }
+  .field select{
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a6' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    padding-right: 38px;
+  }
+  .field input::placeholder{ color: var(--text-faint); }
+  .field input:focus,.field select:focus{
+    border-color: var(--btc-soft);
+    box-shadow: 0 0 0 3px rgba(247,147,26,.14);
+  }
+  .field.has-error input,.field.has-error select{
+    border-color: var(--down);
+  }
+  .error-msg{
+    font-size: 12px;
+    color: var(--down);
+    margin-top: 6px;
+    display: none;
+  }
+  .field.has-error .error-msg{ display: block; }
+
+  .pw-toggle{
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: var(--text-faint);
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px;
+  }
+  .pw-toggle svg{ width: 18px; height: 18px; }
+  .pw-toggle:hover{ color: var(--text-dim); }
+
+  .strength{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 9px;
+  }
+  .strength-track{
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .strength-fill{
+    height: 100%;
+    width: 0%;
+    border-radius: 4px;
+    background: var(--down);
+    transition: width .3s var(--ease), background .3s;
+  }
+  .strength-label{
+    font-size: 11.5px;
+    color: var(--text-faint);
+    font-weight: 600;
+    width: 46px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .note-box{
+    display: flex;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-s);
+    padding: 13px 14px;
+    margin-bottom: 20px;
+  }
+  .note-box svg{ width: 17px; height: 17px; color: var(--btc-soft); flex-shrink: 0; margin-top: 1px; }
+  .note-box p{ font-size: 12.5px; color: var(--text-dim); line-height: 1.55; }
+
+  .row-2{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .actions{
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14.5px;
+    border: 1px solid transparent;
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s, color .2s;
+    flex: 1;
+  }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--btc), var(--btc-soft));
+    color: #16110a;
+    box-shadow: 0 8px 22px -8px rgba(247,147,26,.5);
+  }
+  .btn-primary:hover{ transform: translateY(-1px); }
+  .btn-ghost{
+    background: transparent;
+    color: var(--text-dim);
+    border-color: var(--border);
+    flex: 0 0 110px;
+  }
+  .btn-ghost:hover{ border-color: var(--text-faint); color: var(--text); }
+
+  .switch-line{
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--text-faint);
+    margin-top: 22px;
+  }
+  .switch-line a{ color: var(--btc-soft); font-weight: 600; }
+
+  /* ============ REVIEW STEP ============ */
+  .review-group{
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-m);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .review-group-head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .review-group-head h3{
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+  .review-group-head button{
+    background: none; border: none;
+    font-size: 12.5px; font-weight: 600;
+    color: var(--btc-soft);
+  }
+  .review-row{
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    font-size: 14px;
+  }
+  .review-row span:first-child{ color: var(--text-faint); }
+  .review-row span:last-child{
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-align: right;
+  }
+
+  .terms{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 6px 0 22px;
+  }
+  .terms input{
+    margin-top: 3px;
+    width: 16px; height: 16px;
+    accent-color: var(--btc);
+    flex-shrink: 0;
+  }
+  .terms label{ font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .terms a{ color: var(--btc-soft); font-weight: 600; }
+
+  /* ============ SUCCESS ============ */
+  .success-panel{
+    text-align: center;
+    padding: 14px 0 4px;
+  }
+  .success-icon{
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(27,196,125,.13);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 22px;
+  }
+  .success-icon svg{ width: 30px; height: 30px; color: var(--up); }
+  .success-panel h2{
+    font-family: var(--font-display);
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .success-panel p{
+    font-size: 14.5px;
+    color: var(--text-dim);
+    margin-bottom: 26px;
+  }
+
+  /* ============ FOOTER TRUST ============ */
+  .trust-line{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .trust-line .item{
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+  .trust-line svg{ width: 15px; height: 15px; color: var(--text-faint); }
+
+  @media (max-width: 560px){
+    .top-bar{ padding: 20px 20px; }
+    .auth-card{ padding: 30px 22px 26px; }
+    .row-2{ grid-template-columns: 1fr; }
+    .stepper .label{ display: none; }
+    .actions{ flex-direction: column; }
+    .btn-ghost{ flex: 1; }
+    .trust-line{ gap: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="glow-a" aria-hidden="true"></div>
+<div class="glow-b" aria-hidden="true"></div>
+
+<div class="top-bar">
+  <a href="much-exchange-landing.html" class="brand">
+    <span class="mark">₿</span>
+    Much Exchange
+  </a>
+  <div class="aux">
+    <span>Already have an account?</span>
+    <a href="much-exchange-login.html" id="loginLink">Log in</a>
+  </div>
+</div>
+
+<main>
+  <div class="auth-card">
+
+    <!-- ============ FORM WRAPPER (steps 1–3) ============ -->
+    <div id="formWrapper">
+      <div class="card-head">
+        <div class="badge-icon">₿</div>
+        <h1>Create your account</h1>
+        <p>Join Much Exchange today</p>
+      </div>
+
+      <div class="stepper" id="stepper">
+        <div class="step-item is-active" data-step="1">
+          <div class="circle"><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span class="label">Account details</span>
+        </div>
+        <div class="line" data-line="1"></div>
+        <div class="step-item" data-step="2">
+          <div class="circle"><span>2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span class="label">Bank details</span>
+        </div>
+        <div class="line" data-line="2"></div>
+        <div class="step-item" data-step="3">
+          <div class="circle"><span>3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span class="label">Review</span>
+        </div>
+      </div>
+
+      <form id="signupForm" novalidate>
+
+        <!-- ===== STEP 1: ACCOUNT DETAILS ===== -->
+        <section class="panel is-active" data-panel="1">
+          <div class="field" id="f-fullName">
+            <label for="fullName">Full name</label>
+            <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name">
+            <span class="error-msg">Enter your full name.</span>
+          </div>
+
+          <div class="field" id="f-emailPhone">
+            <label for="emailPhone">Email</label>
+            <input type="email" id="emailPhone" placeholder="Enter your email address" autocomplete="email">
+            <span class="error-msg">Enter a valid email address.</span>
+          </div>
+
+          <div class="field" id="f-password">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="strength" id="strengthWrap" hidden>
+              <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+              <span class="strength-label" id="strengthLabel">Weak</span>
+            </div>
+            <span class="error-msg">Password must be at least 8 characters.</span>
+          </div>
+
+          <div class="field" id="f-confirmPassword">
+            <label for="confirmPassword">Confirm password</label>
+            <div class="input-wrap">
+              <input type="password" id="confirmPassword" placeholder="Confirm your password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" data-target="confirmPassword" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <span class="error-msg">Passwords don't match.</span>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-next="2">Next: Add bank details</button>
+          </div>
+
+          <p class="switch-line">Already have an account? <a href="much-exchange-login.html" id="loginLink2">Log in</a></p>
+        </section>
+
+        <!-- ===== STEP 2: BANK DETAILS ===== -->
+        <section class="panel" data-panel="2">
+          <div class="field" id="f-bankName">
+            <label for="bankName">Bank name</label>
+            <select id="bankName">
+              <option value="" selected disabled>Select your bank</option>
+            </select>
+            <span class="error-msg">Select your bank.</span>
+          </div>
+
+          <div class="field" id="f-accountNumber">
+            <label for="accountNumber">Account number</label>
+            <input type="text" id="accountNumber" placeholder="Enter account number" inputmode="numeric" maxlength="10">
+            <span class="error-msg">Enter a valid 10-digit account number.</span>
+          </div>
+
+          <div class="field" id="f-accountName">
+            <label for="accountName">Account name</label>
+            <input type="text" id="accountName" placeholder="Account name (as on bank)">
+            <span class="error-msg">Enter the account name.</span>
+          </div>
+
+          <div class="field" id="f-bvn">
+            <label for="bvn">BVN <span class="opt">(optional)</span></label>
+            <input type="text" id="bvn" placeholder="Enter your BVN" inputmode="numeric" maxlength="11">
+            <span class="error-msg">BVN must be 11 digits.</span>
+          </div>
+
+          <div class="note-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg>
+            <p>Ensure your bank details are correct. You can only change them later from Settings, with help from support.</p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" data-back="1">Back</button>
+            <button type="button" class="btn btn-primary" data-next="3">Next: Review</button>
+          </div>
+        </section>
+
+        <!-- ===== STEP 3: REVIEW ===== -->
+        <section class="panel" data-panel="3">
+          <div class="review-group">
+            <div class="review-group-head">
+              <h3>Account details</h3>
+              <button type="button" data-edit="1">Edit</button>
+            </div>
+            <div class="review-row"><span>Full name</span><span id="rvName">—</span></div>
+            <div class="review-row"><span>Email</span><span id="rvEmail">—</span></div>
+          </div>
+
+          <div class="review-group">
+            <div class="review-group-head">
+              <h3>Bank details</h3>
+              <button type="button" data-edit="2">Edit</button>
+            </div>
+            <div class="review-row"><span>Bank</span><span id="rvBank">—</span></div>
+            <div class="review-row"><span>Account number</span><span id="rvAccountNumber">—</span></div>
+            <div class="review-row"><span>Account name</span><span id="rvAccountName">—</span></div>
+            <div class="review-row"><span>BVN</span><span id="rvBvn">—</span></div>
+          </div>
+
+          <div class="terms">
+            <input type="checkbox" id="terms">
+            <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</label>
+          </div>
+          <span class="error-msg" id="termsError" style="display:none; margin-top:-14px; margin-bottom:14px;">You must accept the terms to continue.</span>
+          <div class="note-box" id="submitError" style="display:none; border-color: var(--down); background: rgba(240,70,92,.08);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--down);"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01" stroke-linecap="round"/></svg>
+            <p id="submitErrorText" style="color: var(--down);">Something went wrong.</p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" data-back="2">Back</button>
+            <button type="submit" class="btn btn-primary">Create account</button>
+          </div>
+        </section>
+
+      </form>
+    </div>
+
+    <!-- ============ SUCCESS STATE ============ -->
+    <div class="success-panel" id="successPanel" hidden>
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Account created</h2>
+      <p>Welcome to Much Exchange. Your dashboard is ready.</p>
+      <button type="button" class="btn btn-primary" id="goDashboard" style="width:100%;">Go to dashboard</button>
+    </div>
+
+  </div>
+
+  <div class="trust-line">
+    <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round"/></svg> Bank-level security</span>
+    <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg> 24/7 support</span>
+    <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18" stroke-linecap="round"/></svg> Verified payouts</span>
+  </div>
+</main>
+
+<script src="exchangedata.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- bank list ---------- */
+  var banks = [
+    "Access Bank","Zenith Bank","Guaranty Trust Bank (GTBank)","First Bank of Nigeria",
+    "United Bank for Africa (UBA)","Fidelity Bank","Union Bank","Sterling Bank",
+    "Wema Bank","Polaris Bank","Stanbic IBTC","Ecobank Nigeria","Keystone Bank",
+    "First City Monument Bank (FCMB)","Heritage Bank","Kuda Bank","Opay","Palmpay","Moniepoint"
+  ];
+  var bankSelect = document.getElementById('bankName');
+  banks.forEach(function(b){
+    var opt = document.createElement('option');
+    opt.value = b; opt.textContent = b;
+    bankSelect.appendChild(opt);
+  });
+
+  /* ---------- state ---------- */
+  var currentStep = 1;
+  var data = {};
+
+  var stepItems = document.querySelectorAll('.step-item');
+  var lines = document.querySelectorAll('.line');
+  var panels = document.querySelectorAll('.panel');
+
+  function renderStepper(){
+    stepItems.forEach(function(el){
+      var n = parseInt(el.getAttribute('data-step'), 10);
+      el.classList.remove('is-active','is-done');
+      if (n < currentStep) el.classList.add('is-done');
+      else if (n === currentStep) el.classList.add('is-active');
+    });
+    lines.forEach(function(el){
+      var n = parseInt(el.getAttribute('data-line'), 10);
+      el.classList.toggle('is-filled', n < currentStep);
+    });
+  }
+
+  function goToStep(n){
+    currentStep = n;
+    panels.forEach(function(p){
+      p.classList.toggle('is-active', parseInt(p.getAttribute('data-panel'),10) === n);
+    });
+    renderStepper();
+    if (n === 3) populateReview();
+    document.getElementById('formWrapper').scrollIntoView({ block: 'nearest' });
+  }
+
+  /* ---------- field error helpers ---------- */
+  function setError(fieldId, show){
+    var el = document.getElementById(fieldId);
+    if (el) el.classList.toggle('has-error', show);
+  }
+
+  /* ---------- step 1 validation ---------- */
+  function validateStep1(){
+    var ok = true;
+    var fullName = document.getElementById('fullName').value.trim();
+    var email = document.getElementById('emailPhone').value.trim();
+    var password = document.getElementById('password').value;
+    var confirmPassword = document.getElementById('confirmPassword').value;
+
+    var nameOk = fullName.length >= 3;
+    setError('f-fullName', !nameOk); ok = ok && nameOk;
+
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    setError('f-emailPhone', !emailOk); ok = ok && emailOk;
+
+    var pwOk = password.length >= 8;
+    setError('f-password', !pwOk); ok = ok && pwOk;
+
+    var matchOk = pwOk && password === confirmPassword && confirmPassword.length > 0;
+    setError('f-confirmPassword', !matchOk); ok = ok && matchOk;
+
+    if (ok){
+      data.fullName = fullName;
+      data.email = email;
+    }
+    return ok;
+  }
+
+  /* ---------- step 2 validation ---------- */
+  function validateStep2(){
+    var ok = true;
+    var bank = document.getElementById('bankName').value;
+    var accNum = document.getElementById('accountNumber').value.trim();
+    var accName = document.getElementById('accountName').value.trim();
+    var bvn = document.getElementById('bvn').value.trim();
+
+    var bankOk = bank.length > 0;
+    setError('f-bankName', !bankOk); ok = ok && bankOk;
+
+    var accNumOk = /^[0-9]{10}$/.test(accNum);
+    setError('f-accountNumber', !accNumOk); ok = ok && accNumOk;
+
+    var accNameOk = accName.length >= 3;
+    setError('f-accountName', !accNameOk); ok = ok && accNameOk;
+
+    var bvnOk = bvn.length === 0 || /^[0-9]{11}$/.test(bvn);
+    setError('f-bvn', !bvnOk); ok = ok && bvnOk;
+
+    if (ok){
+      data.bankName = bank;
+      data.accountNumber = accNum;
+      data.accountName = accName;
+      data.bvn = bvn;
+    }
+    return ok;
+  }
+
+  function populateReview(){
+    document.getElementById('rvName').textContent = data.fullName || '—';
+    document.getElementById('rvEmail').textContent = data.email || '—';
+    document.getElementById('rvBank').textContent = data.bankName || '—';
+    document.getElementById('rvAccountNumber').textContent = data.accountNumber ? '••••••' + data.accountNumber.slice(-4) : '—';
+    document.getElementById('rvAccountName').textContent = data.accountName || '—';
+    document.getElementById('rvBvn').textContent = data.bvn ? '•••••••' + data.bvn.slice(-3) : 'Not provided';
+  }
+
+  /* ---------- nav buttons ---------- */
+  document.querySelectorAll('[data-next]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = parseInt(btn.getAttribute('data-next'), 10);
+      var fromStep = target - 1;
+      var valid = fromStep === 1 ? validateStep1() : (fromStep === 2 ? validateStep2() : true);
+      if (valid) goToStep(target);
+      else {
+        var firstError = document.querySelector('.panel.is-active .has-error');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-back]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      goToStep(parseInt(btn.getAttribute('data-back'), 10));
+    });
+  });
+
+  document.querySelectorAll('[data-edit]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      goToStep(parseInt(btn.getAttribute('data-edit'), 10));
+    });
+  });
+
+  /* ---------- password visibility ---------- */
+  document.querySelectorAll('.pw-toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var input = document.getElementById(btn.getAttribute('data-target'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  /* ---------- password strength ---------- */
+  var pwInput = document.getElementById('password');
+  var strengthWrap = document.getElementById('strengthWrap');
+  var strengthFill = document.getElementById('strengthFill');
+  var strengthLabel = document.getElementById('strengthLabel');
+
+  pwInput.addEventListener('input', function(){
+    var pw = pwInput.value;
+    if (pw.length === 0){ strengthWrap.hidden = true; return; }
+    strengthWrap.hidden = false;
+
+    var score = 0;
+    if (pw.length >= 8) score++;
+    if (pw.length >= 12) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+
+    var pct, color, label;
+    if (score <= 1){ pct = 20; color = 'var(--down)'; label = 'Weak'; }
+    else if (score <= 3){ pct = 60; color = 'var(--btc-soft)'; label = 'Fair'; }
+    else { pct = 100; color = 'var(--up)'; label = 'Strong'; }
+
+    strengthFill.style.width = pct + '%';
+    strengthFill.style.background = color;
+    strengthLabel.textContent = label;
+  });
+
+  /* ---------- restrict numeric fields ---------- */
+  ['accountNumber','bvn'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(e){
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    });
+  });
+
+  /* ---------- submit ---------- */
+  function showSubmitError(msg) {
+    document.getElementById('submitErrorText').textContent = msg;
+    document.getElementById('submitError').style.display = 'flex';
+  }
+  function hideSubmitError() {
+    document.getElementById('submitError').style.display = 'none';
+  }
+
+  document.getElementById('signupForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var terms = document.getElementById('terms');
+    var termsError = document.getElementById('termsError');
+    if (!terms.checked) {
+      termsError.style.display = 'block';
+      terms.focus();
+      return;
+    }
+    termsError.style.display = 'none';
+    hideSubmitError();
+
+    var submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    var originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Creating account…';
+
+    try {
+      var result = await MuchExchangeAPI.register({
+        email: data.email,
+        password: document.getElementById('password').value,
+        full_name: data.fullName,
+        bank_name: data.bankName,
+        account_number: data.accountNumber,
+        account_name: data.accountName,
+        bvn: data.bvn || null,
+      });
+
+      MuchExchangeAPI.setToken(result.access_token);
+
+      document.getElementById('formWrapper').hidden = true;
+      document.getElementById('successPanel').hidden = false;
+    } catch (err) {
+      // Duplicate email is common enough to word specially; everything
+      // else (validation errors, server unreachable) shows the raw message.
+      if (err.status === 400 && /already registered/i.test(err.message)) {
+        showSubmitError('That email is already registered. Try logging in instead.');
+      } else {
+        showSubmitError(err.message);
+      }
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+    }
+  });
+
+  document.getElementById('goDashboard').addEventListener('click', function(){
+    window.location.href = 'much-exchange-dashboard.html';
+  });
+
+})();
+</script>
+
+</body>
+</html>
