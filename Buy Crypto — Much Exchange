@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Crypto — Much Exchange</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS (shared with the landing page) ============ */
+  :root{
+    --bg: #0a0d14;
+    --panel: #12161f;
+    --panel-2: #161b26;
+    --border: #222838;
+    --border-soft: #1a1f2c;
+
+    --text: #f1f3f7;
+    --text-dim: #aab1c2;
+    --text-faint: #6b7286;
+
+    --btc: #f7931a;
+    --btc-soft: #ffb648;
+    --usdt: #26a17b;
+    --usdt-soft: #3fd6a3;
+
+    --up: #1bc47d;
+    --down: #f0465c;
+
+    --radius-s: 8px;
+    --radius-m: 14px;
+    --radius-l: 22px;
+
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+
+    --ease: cubic-bezier(.22,1,.36,1);
+    --sidebar-w: 252px;
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  body{ margin:0; }
+  img,svg{ display:block; }
+  a{ color:inherit; text-decoration:none; }
+  button,select,input{ font-family: inherit; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,h2,p{ margin:0; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible{
+    outline: 2px solid var(--btc-soft);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ============ APP SHELL ============ */
+  .app-shell{
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+  }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    background: var(--panel);
+    border-right: 1px solid var(--border-soft);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .sidebar-brand{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16.5px;
+    padding: 4px 10px 28px;
+  }
+  .sidebar-brand .mark{
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--btc), var(--btc-soft));
+    display: flex; align-items: center; justify-content: center;
+    color: #16110a; font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .nav-section{ flex: 1; overflow-y: auto; }
+  .nav-label{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-faint);
+    padding: 4px 12px 10px;
+  }
+  .sidebar-nav li + li{ margin-top: 2px; }
+  .sidebar-link{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-s);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dim);
+    border-left: 3px solid transparent;
+    transition: background .2s, color .2s;
+  }
+  .sidebar-link svg{ width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-link:hover{ background: var(--panel-2); color: var(--text); }
+  .sidebar-link.is-active{
+    background: rgba(247,147,26,.1);
+    color: var(--btc-soft);
+    border-left-color: var(--btc);
+    font-weight: 600;
+  }
+  .sidebar-foot{
+    border-top: 1px solid var(--border-soft);
+    padding-top: 14px;
+    margin-top: 10px;
+  }
+
+  .sidebar-overlay{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 40;
+  }
+
+  /* ============ TOPBAR ============ */
+  .topbar{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border-soft);
+    position: sticky;
+    top: 0;
+    background: rgba(10,13,20,.85);
+    backdrop-filter: blur(10px);
+    z-index: 20;
+  }
+  .menu-toggle{
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    width: 38px; height: 38px;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+  .menu-toggle svg{ width: 18px; height: 18px; }
+  .topbar-title{
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .topbar-right{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .bell-btn{
+    position: relative;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+  }
+  .bell-btn svg{ width: 17px; height: 17px; }
+  .bell-btn .dot{
+    position: absolute;
+    top: 8px; right: 9px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--down);
+    border: 1.5px solid var(--bg);
+  }
+  .profile-chip{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar{
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: rgba(247,147,26,.16);
+    color: var(--btc-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .profile-chip .name{ font-size: 13.5px; font-weight: 600; }
+  .profile-chip svg{ width: 14px; height: 14px; color: var(--text-faint); }
+
+  /* ============ CONTENT ============ */
+  .content{
+    padding: 36px 32px 60px;
+    max-width: 980px;
+  }
+  .page-head{ margin-bottom: 30px; }
+  .page-head h1{
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin-bottom: 6px;
+  }
+  .page-head p{
+    font-size: 14.5px;
+    color: var(--text-dim);
+  }
+
+  .buy-layout{
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ============ BUY CARD ============ */
+  .buy-card{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 28px;
+  }
+  .field{ margin-bottom: 20px; }
+  .field label{
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .select-wrap{
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    padding: 0 4px 0 12px;
+    transition: border-color .2s;
+  }
+  .select-wrap:focus-within{ border-color: var(--btc-soft); }
+  .asset-icon{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    transition: background .2s, color .2s;
+  }
+  .select-wrap select{
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 13px 10px;
+    appearance: none;
+  }
+  .select-wrap .chevron{
+    width: 16px; height: 16px;
+    color: var(--text-faint);
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .amount-wrap{
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    transition: border-color .2s;
+  }
+  .amount-wrap:focus-within{ border-color: var(--btc-soft); }
+  .amount-wrap input{
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+    padding: 13px 4px 13px 14px;
+    width: 100%;
+  }
+  .amount-wrap input::placeholder{ color: var(--text-faint); font-family: var(--font-body); }
+  .currency-tag{
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-faint);
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 5px 10px;
+    margin-right: 8px;
+    letter-spacing: .03em;
+  }
+
+  .field-error{
+    font-size: 12.5px;
+    color: var(--down);
+    margin-top: 7px;
+    display: none;
+  }
+  .field.has-error .field-error{ display: block; }
+  .field.has-error .amount-wrap{ border-color: var(--down); }
+
+  .readout{
+    background: var(--panel-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-s);
+    padding: 13px 14px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    transition: color .25s;
+  }
+  .readout.flash{ color: var(--btc-soft); }
+
+  .rate-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-s);
+    padding: 13px 14px;
+  }
+  .rate-row .label{ font-size: 13px; color: var(--text-faint); margin: 0; }
+  .rate-row strong{
+    font-family: var(--font-mono);
+    font-size: 15px;
+    transition: color .25s;
+  }
+
+  .submit-btn{
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--btc), var(--btc-soft));
+    color: #16110a;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: 0 8px 22px -8px rgba(247,147,26,.5);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), opacity .2s;
+  }
+  .submit-btn:hover{ transform: translateY(-1px); box-shadow: 0 12px 26px -8px rgba(247,147,26,.65); }
+  .submit-btn:disabled{ opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .refresh-note{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+  .refresh-note svg{ width: 13px; height: 13px; }
+
+  /* success toast inside card */
+  .success-banner{
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: rgba(27,196,125,.1);
+    border: 1px solid rgba(27,196,125,.3);
+    color: var(--up);
+    border-radius: var(--radius-s);
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .success-banner.is-visible{ display: flex; }
+  .success-banner svg{ width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* ============ SIDE INFO PANEL ============ */
+  .info-panel{
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 24px;
+  }
+  .info-panel h2{
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    margin-bottom: 16px;
+  }
+  .info-row{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 13.5px;
+  }
+  .info-row:last-child{ border-bottom: none; }
+  .info-row span{ color: var(--text-faint); }
+  .info-row strong{ font-family: var(--font-mono); font-weight: 600; }
+  .info-tip{
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--text-faint);
+    line-height: 1.6;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){
+    .buy-layout{ grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 860px){
+    .app-shell{ grid-template-columns: 1fr; }
+    .sidebar{
+      position: fixed;
+      left: 0; top: 0;
+      width: var(--sidebar-w);
+      transform: translateX(-100%);
+      transition: transform .3s var(--ease);
+      z-index: 50;
+    }
+    .sidebar.is-open{ transform: translateX(0); }
+    .sidebar-overlay.is-open{ display: block; }
+    .menu-toggle{ display: flex; }
+    .content{ padding: 28px 18px 50px; }
+    .topbar{ padding: 16px 18px; }
+  }
+
+  @media (max-width: 480px){
+    .buy-card{ padding: 20px; }
+    .topbar-title{ display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="much-exchange-dashboard.html" class="sidebar-brand">
+      <span class="mark">₿</span>
+      Much Exchange
+    </a>
+
+    <div class="nav-section">
+      <ul class="sidebar-nav">
+        <li><a href="much-exchange-dashboard.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard
+        </a></li>
+        <li><a href="much-exchange-buy-crypto.html" class="sidebar-link is-active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8.5 11l3.5-3 3.5 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Buy Crypto
+        </a></li>
+        <li><a href="much-exchange-sell-crypto.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 13l3.5 3 3.5-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sell Crypto
+        </a></li>
+        <li><a href="much-exchange-deposit.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 11l5 5 5-5M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Deposit
+        </a></li>
+        <li><a href="much-exchange-withdraw.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9M7 13l5-5 5 5M5 3h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Withdraw
+        </a></li>
+        <li><a href="much-exchange-transactions.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>
+          Transactions
+        </a></li>
+        <li><a href="#" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2" stroke-linecap="round"/></svg>
+          Wallets
+        </a></li>
+        <li><a href="much-exchange-profile.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke-linecap="round"/></svg>
+          Profile
+        </a></li>
+        <li><a href="much-exchange-support.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13a9 9 0 0118 0v4a2 2 0 01-2 2h-1v-7h3M3 17v-4h3v7H5a2 2 0 01-2-2z" stroke-linejoin="round"/></svg>
+          Support
+        </a></li>
+        <li><a href="much-exchange-settings.html" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.96 7.96 0 000-2l2-1.6-2-3.4-2.4.6a8 8 0 00-1.7-1l-.3-2.4h-4l-.3 2.4a8 8 0 00-1.7 1l-2.4-.6-2 3.4L4.6 11a7.96 7.96 0 000 2l-2 1.6 2 3.4 2.4-.6c.5.4 1.1.8 1.7 1l.3 2.4h4l.3-2.4c.6-.2 1.2-.6 1.7-1l2.4.6 2-3.4z" stroke-linejoin="round"/></svg>
+          Settings
+        </a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-foot">
+      <a href="much-exchange-login.html" class="sidebar-link" id="logoutLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+        </button>
+        <span class="topbar-title">Buy Crypto</span>
+      </div>
+
+      <div class="topbar-right">
+        <button class="bell-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke-linecap="round"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="profile-chip">
+          <span class="avatar" id="topbarAvatar">JD</span>
+          <span class="name" id="topbarName">John Doe</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <h1>Buy Crypto</h1>
+        <p>Buy BTC or USDT with naira, at the rate you see below.</p>
+      </div>
+
+      <div class="buy-layout">
+
+        <!-- ============ BUY FORM CARD ============ -->
+        <form class="buy-card" id="buyForm" novalidate>
+
+          <div class="success-banner" id="successBanner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Buy request submitted — we'll notify you once it's confirmed.
+          </div>
+
+          <div class="field">
+            <label for="assetSelect">I want to buy</label>
+            <div class="select-wrap">
+              <span class="asset-icon" id="assetIcon">₿</span>
+              <select id="assetSelect">
+                <option value="BTC">Buy BTC</option>
+                <option value="USDT">Buy USDT</option>
+              </select>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="networkSelect">Network</label>
+            <div class="select-wrap">
+              <select id="networkSelect"></select>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+
+          <div class="field" id="amountField">
+            <label for="amountInput">Amount in NGN</label>
+            <div class="amount-wrap">
+              <input type="text" inputmode="numeric" id="amountInput" placeholder="Enter amount">
+              <span class="currency-tag">NGN</span>
+            </div>
+            <p class="available-note" id="availableNgnNote" style="font-size:12px; color:var(--text-faint); margin:7px 0 0; font-family:var(--font-mono);">Available: ₦0</p>
+            <p class="field-error" id="amountErrorMsg">Enter an amount to continue.</p>
+          </div>
+
+          <div class="field">
+            <label>You will receive (approx)</label>
+            <div class="readout" id="receiveReadout">0.000000 BTC</div>
+          </div>
+
+          <div class="field">
+            <label>Current rate</label>
+            <div class="rate-row">
+              <p class="label">Buy rate</p>
+              <strong id="rateReadout">₦185,000,000 / BTC</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">Submit Buy Request</button>
+
+          <div class="refresh-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>
+            <span id="refreshNote">Rate updates in 30s</span>
+          </div>
+        </form>
+
+        <!-- ============ SIDE INFO PANEL ============ -->
+        <aside class="info-panel">
+          <h2>Good to know</h2>
+          <div class="info-row"><span>Minimum buy</span><strong>₦5,000</strong></div>
+          <div class="info-row"><span>Settlement</span><strong>Instant</strong></div>
+          <div class="info-row"><span>Fee</span><strong>Included in rate</strong></div>
+          <p class="info-tip">Rates refresh automatically while you're on this page, so the amount you confirm is always current.</p>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="exchangedata.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- session: who's logged in, on every page ---------- */
+  var me = ExchangeData.currentUserOrDemo();
+  function syncTopbar(){
+    if (!me) return;
+    var initials = me.name.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase();
+    var avatarEl = document.getElementById('topbarAvatar');
+    var nameEl = document.getElementById('topbarName');
+    if (avatarEl) avatarEl.textContent = initials;
+    if (nameEl) nameEl.textContent = me.name;
+  }
+  syncTopbar();
+  var logoutLink = document.getElementById('logoutLink');
+  if (logoutLink) logoutLink.addEventListener('click', function(){ ExchangeData.logout(); });
+
+  /* ---------- mobile sidebar ---------- */
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('sidebarOverlay');
+  var menuToggle = document.getElementById('menuToggle');
+  function openSidebar(){ sidebar.classList.add('is-open'); overlay.classList.add('is-open'); }
+  function closeSidebar(){ sidebar.classList.remove('is-open'); overlay.classList.remove('is-open'); }
+  menuToggle.addEventListener('click', openSidebar);
+  overlay.addEventListener('click', closeSidebar);
+
+  /* ---------- asset + rate state (synced with admin-managed rates) ---------- */
+  function buildRates(){
+    var shared = ExchangeData.get('rates') || {};
+    return {
+      BTC: { rate: shared.BTC ? shared.BTC.buy : 185000000, decimals: 6, name: 'Bitcoin', icon: '₿', networks: ['Bitcoin Network', 'Lightning Network', 'BNB Smart Chain (BEP-20)'] },
+      USDT: { rate: shared.USDT ? shared.USDT.buy : 1650, decimals: 2, name: 'Tether', icon: '₮', networks: ['Tron (TRC-20)', 'Ethereum (ERC-20)', 'BNB Smart Chain (BEP-20)'] }
+    };
+  }
+  var rates = buildRates();
+  var current = 'BTC';
+
+  var assetSelect = document.getElementById('assetSelect');
+  var assetIcon = document.getElementById('assetIcon');
+  var networkSelect = document.getElementById('networkSelect');
+  var amountInput = document.getElementById('amountInput');
+  var amountField = document.getElementById('amountField');
+  var receiveReadout = document.getElementById('receiveReadout');
+  var rateReadout = document.getElementById('rateReadout');
+  var refreshNote = document.getElementById('refreshNote');
+  var submitBtn = document.getElementById('submitBtn');
+  var successBanner = document.getElementById('successBanner');
+
+  function populateNetworks(){
+    var list = rates[current].networks;
+    networkSelect.innerHTML = list.map(function(n){ return '<option>' + n + '</option>'; }).join('');
+  }
+
+  function paintAssetColors(){
+    var isBtc = current === 'BTC';
+    assetIcon.style.background = isBtc ? 'rgba(247,147,26,.16)' : 'rgba(38,161,123,.16)';
+    assetIcon.style.color = isBtc ? 'var(--btc-soft)' : 'var(--usdt-soft)';
+  }
+
+  function formatAmount(value, decimals){
+    return value.toLocaleString('en-NG', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+
+  function updateReceive(){
+    var raw = amountInput.value.replace(/,/g, '');
+    var ngn = parseFloat(raw);
+    var data = rates[current];
+    if (!ngn || ngn <= 0){
+      receiveReadout.textContent = formatAmount(0, data.decimals) + ' ' + current;
+      return;
+    }
+    var amount = ngn / data.rate;
+    receiveReadout.textContent = formatAmount(amount, data.decimals) + ' ' + current;
+  }
+
+  function updateRateDisplay(){
+    var data = rates[current];
+    rateReadout.textContent = '₦' + data.rate.toLocaleString('en-NG') + ' / ' + current;
+  }
+
+  function flash(el){
+    el.classList.add('flash');
+    setTimeout(function(){ el.classList.remove('flash'); }, 700);
+  }
+
+  assetSelect.addEventListener('change', function(){
+    current = assetSelect.value;
+    assetIcon.textContent = rates[current].icon;
+    paintAssetColors();
+    populateNetworks();
+    updateRateDisplay();
+    updateReceive();
+  });
+
+  amountInput.addEventListener('input', function(){
+    amountField.classList.remove('has-error');
+    updateReceive();
+    flash(receiveReadout);
+  });
+
+  paintAssetColors();
+  populateNetworks();
+  updateRateDisplay();
+  updateReceive();
+  if (document.getElementById('availableNgnNote') && me){
+    document.getElementById('availableNgnNote').textContent = 'Available: ₦' + Math.round(me.ngn).toLocaleString('en-NG');
+  }
+
+  /* ---------- live rate countdown + drift (synced back to shared rates) ---------- */
+  var seconds = 30;
+  setInterval(function(){
+    seconds -= 1;
+    if (seconds <= 0){
+      seconds = 30;
+      var shared = ExchangeData.get('rates') || {};
+      Object.keys(rates).forEach(function(key){
+        var base = shared[key] ? shared[key].buy : rates[key].rate;
+        var driftPct = (Math.random() - 0.5) * (key === 'BTC' ? 0.4 : 0.08);
+        var newRate = Math.max(1, base * (1 + driftPct / 100));
+        newRate = key === 'BTC' ? Math.round(newRate / 1000) * 1000 : Math.round(newRate);
+        rates[key].rate = newRate;
+        shared[key] = shared[key] || {};
+        shared[key].buy = newRate;
+        shared[key].updated = 'Just now';
+      });
+      ExchangeData.set('rates', shared);
+      updateRateDisplay();
+      updateReceive();
+      flash(rateReadout);
+      flash(receiveReadout);
+    }
+    refreshNote.textContent = 'Rate updates in ' + seconds + 's';
+  }, 1000);
+
+  /* ---------- submit handling ---------- */
+  document.getElementById('buyForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var raw = amountInput.value.replace(/,/g, '');
+    var ngn = parseFloat(raw);
+    var errorMsg = document.getElementById('amountErrorMsg');
+
+    if (!ngn || ngn <= 0){
+      errorMsg.textContent = 'Enter an amount to continue.';
+      amountField.classList.add('has-error');
+      amountInput.focus();
+      return;
+    }
+    if (me && ngn > me.ngn){
+      errorMsg.textContent = 'You only have ₦' + Math.round(me.ngn).toLocaleString('en-NG') + ' available.';
+      amountField.classList.add('has-error');
+      amountInput.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    setTimeout(function(){
+      var data = rates[current];
+      var cryptoAmount = ngn / data.rate;
+      var amountLabel = formatAmount(cryptoAmount, data.decimals) + ' ' + current;
+
+      if (me){
+        ExchangeData.placeBuyOrder({ userId: me.id, userName: me.name, asset: current, ngn: ngn, cryptoAmount: cryptoAmount, amountLabel: amountLabel });
+        me = ExchangeData.currentUser();
+        document.getElementById('availableNgnNote').textContent = 'Available: ₦' + Math.round(me.ngn).toLocaleString('en-NG');
+        syncTopbar();
+      }
+
+      successBanner.classList.add('is-visible');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Buy Request';
+      amountInput.value = '';
+      updateReceive();
+      setTimeout(function(){ successBanner.classList.remove('is-visible'); }, 5000);
+    }, 700);
+  });
+
+})();
+</script>
+
+</body>
+</html>
